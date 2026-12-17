@@ -4,15 +4,13 @@ MSME Circular Matcher is a web application for managing government scheme circul
 
 ## Architecture
 
-![MSME Circular Matcher full system request-response flow](docs/msme-circular-matcher-architecture.png)
+![UdyamSetu current system flow](docs/msme-circular-matcher-architecture.png)
 
-The supplied diagram illustrates the intended end-to-end flow. A few parts are conceptual and differ from the current code:
+The diagram shows the current circular-ingestion and eligibility-assessment flows. Keep these implementation details in mind:
 
-- The frontend is React with Vite, not Next.js.
-- Circular ingestion uses a Python worker that consumes a Redis queue, not Celery.
-- Business registry lookups use bundled sample profiles; there is no live Udyam registry connection or separately hosted MCP server.
-- Embeddings are currently deterministic placeholder vectors, not model-generated semantic embeddings. Dense retrieval results should not be treated as meaningful until a real embedding model is integrated.
-- The eligibility stream endpoint is `/api/eligibility/stream`.
+- Business profiles come from user-submitted details or three bundled demo profiles; there is no live Udyam registry connection or separately hosted MCP server.
+- Embeddings are deterministic placeholder vectors, not model-generated semantic embeddings. Dense retrieval results should not be treated as meaningful until a real embedding model is integrated.
+- Circular superseding is a manual admin action; the ingestion worker does not detect superseding automatically.
 
 ## Features
 
