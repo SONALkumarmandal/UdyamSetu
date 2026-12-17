@@ -12,8 +12,8 @@ takes effect immediately.
   eligibility assessments.
 - `user`: run eligibility assessments only.
 
-Public email/password registration and Google sign-in always create the `user` role.
-There is no public role-selection or role-promotion endpoint. Set
+Public email/password registration creates the `user` role. There is no public
+role-selection or role-promotion endpoint. Set
 `BOOTSTRAP_ADMIN_EMAIL` and `BOOTSTRAP_ADMIN_PASSWORD` together to create the
 initial administrator. Bootstrap is insert-only: it will not reset the password or
 promote an existing user.
@@ -32,15 +32,8 @@ Copy `.env.example` to `.env`, provide the existing database and Groq settings, 
 set a unique `JWT_SECRET_KEY` of at least 32 characters. For example, generate one
 with `python -c "import secrets; print(secrets.token_urlsafe(48))"`.
 
-To enable Google sign-in:
-
-1. Create a Google OAuth client ID for a Web application.
-2. Add the frontend origin (for example `http://localhost:5173`) to its authorized
-   JavaScript origins.
-3. Set the same client ID in `GOOGLE_CLIENT_ID` in the backend environment and
-   `VITE_GOOGLE_CLIENT_ID` in `frontend/.env`.
-4. Configure `VITE_API_BASE_URL` in `frontend/.env` if the API is not at
-   `http://localhost:8000`.
+Set `VITE_API_BASE_URL` in `frontend/.env` if the API is not at
+`http://localhost:8000`.
 
 `FRONTEND_ORIGINS` is a JSON array of allowed frontend origins. In production, use
 HTTPS and restrict it to the deployed frontend origin. Never commit `.env` files.

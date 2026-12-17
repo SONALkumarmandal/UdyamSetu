@@ -42,14 +42,6 @@ export async function login(email, password) {
   });
 }
 
-export async function loginWithGoogle(credential) {
-  return requestJson("/api/auth/google", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ credential }),
-  });
-}
-
 export async function fetchCurrentUser(token) {
   return requestJson("/api/auth/me", {
     headers: authHeaders(token),

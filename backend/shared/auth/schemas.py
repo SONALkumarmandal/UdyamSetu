@@ -20,12 +20,6 @@ class LoginRequest(BaseModel):
     password: SecretStr = Field(min_length=1, max_length=128)
 
 
-class GoogleLoginRequest(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
-    credential: SecretStr = Field(min_length=1, max_length=12000)
-
-
 class PublicUser(BaseModel):
     id: int
     email: EmailStr

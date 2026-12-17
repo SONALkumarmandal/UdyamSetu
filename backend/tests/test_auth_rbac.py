@@ -172,6 +172,11 @@ class ProtectedRouteTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 422)
 
+    def test_google_login_endpoint_is_removed(self) -> None:
+        response = self.client.post("/api/auth/google", json={})
+
+        self.assertEqual(response.status_code, 404)
+
     def test_user_cannot_access_admin_circular_management(self) -> None:
         app.dependency_overrides[get_current_user] = lambda: make_user("user")
         response = self.client.get("/api/circulars")

@@ -1,10 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { ArrowRight, Leaf, ShieldCheck } from "lucide-react";
 import { motion } from "framer-motion";
-import { login, loginWithGoogle, register } from "../../services/api";
+import { login, register } from "../../services/api";
 import growthIllustration from "../../assets/udyam-growth.svg";
-
-const GOOGLE_CLIENT_ID_KEY = "__udyamSetuGoogleClientId";
 
 export default function AuthPanel({ onAuthenticated }) {
   const [mode, setMode] = useState("login");
@@ -12,94 +10,6 @@ export default function AuthPanel({ onAuthenticated }) {
   const [password, setPassword] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
-  const [googleReady, setGoogleReady] = useState(false);
-  const googleButton = useRef(null);
-  const googleInitialized = useRef(false);
-  const onAuthenticatedRef = useRef(onAuthenticated);
-  const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
-
-  useEffect(() => {
-    onAuthenticatedRef.current = onAuthenticated;
-  }, [onAuthenticated]);
-
-  useEffect(() => {
-    if (!googleClientId || !googleButton.current) return undefined;
-    let active = true;
-
-    const initializeGoogle = () => {
-      if (
-        !active ||
-        !window.google?.accounts?.id ||
-        googleInitialized.current
-      ) {
-        return;
-      }
-
-      if (window[GOOGLE_CLIENT_ID_KEY] === googleClientId) {
-        googleInitialized.current = true;
-        setGoogleReady(true);
-        return;
-      }
-
-      window.google.accounts.id.initialize({
-        client_id: googleClientId,
-        callback: async ({ credential }) => {
-          setPending(true);
-          setError("");
-          try {
-            const result = await loginWithGoogle(credential);
-            onAuthenticatedRef.current(result);
-          } catch (signInError) {
-            setError(signInError.message);
-          } finally {
-            setPending(false);
-          }
-        },
-      });
-      googleInitialized.current = true;
-      window[GOOGLE_CLIENT_ID_KEY] = googleClientId;
-      setGoogleReady(true);
-    };
-
-    if (window.google?.accounts?.id) {
-      initializeGoogle();
-    } else {
-      let script = document.querySelector('script[data-google-identity="true"]');
-      if (!script) {
-        script = document.createElement("script");
-        script.src = "https://accounts.google.com/gsi/client";
-        script.async = true;
-        script.defer = true;
-        script.dataset.googleIdentity = "true";
-        document.head.appendChild(script);
-      }
-      script.addEventListener("load", initializeGoogle, { once: true });
-      script.addEventListener(
-        "error",
-        () => setError("Google sign-in is temporarily unavailable. Please try again later."),
-        { once: true }
-      );
-    }
-
-    return () => {
-      active = false;
-    };
-  }, [googleClientId]);
-
-  useEffect(() => {
-    if (!googleReady || !window.google?.accounts?.id || !googleButton.current) {
-      return;
-    }
-
-    googleButton.current.replaceChildren();
-    window.google.accounts.id.renderButton(googleButton.current, {
-      theme: "outline",
-      size: "large",
-      shape: "pill",
-      width: 300,
-      text: mode === "register" ? "signup_with" : "signin_with",
-    });
-  }, [googleReady, mode]);
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -216,19 +126,6 @@ export default function AuthPanel({ onAuthenticated }) {
           >
             {error}
           </p>
-        )}
-
-        {googleClientId && (
-          <div className="mt-6">
-            <div className="relative flex items-center">
-              <span className="h-px flex-1 bg-[#e8e8e8]" />
-              <span className="px-3 text-xs text-slate-400">
-                {mode === "register" ? "or sign up with" : "or sign in with"}
-              </span>
-              <span className="h-px flex-1 bg-[#e8e8e8]" />
-            </div>
-            <div className="mt-4 flex justify-center" ref={googleButton} />
-          </div>
         )}
 
         <p className="mt-6 text-center text-sm text-slate-600">

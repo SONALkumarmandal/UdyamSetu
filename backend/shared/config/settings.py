@@ -17,7 +17,6 @@ class Settings(BaseSettings):
     redis_url: str = "redis://localhost:6379/0"
     jwt_secret_key: SecretStr = Field(min_length=32)
     jwt_token_ttl_minutes: int = Field(default=60, ge=5, le=1440)
-    google_client_id: str | None = None
     bootstrap_admin_email: EmailStr | None = None
     bootstrap_admin_password: SecretStr | None = Field(
         default=None,

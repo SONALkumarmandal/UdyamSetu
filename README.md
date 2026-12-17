@@ -16,7 +16,7 @@ The supplied diagram illustrates the intended end-to-end flow. A few parts are c
 
 ## Features
 
-- Email/password authentication and optional Google sign-in.
+- Email/password authentication.
 - Role-based access: admins manage circulars; authenticated users can run eligibility assessments.
 - PDF upload, duplicate detection, background parsing and chunk indexing.
 - Hybrid retrieval using PostgreSQL full-text search and pgvector, fused with reciprocal rank fusion.
@@ -55,7 +55,7 @@ Set the required backend values in `backend/.env`:
 - `JWT_SECRET_KEY`: a unique secret of at least 32 characters. Generate one with `python -c "import secrets; print(secrets.token_urlsafe(48))"`.
 - `REDIS_URL`: Redis connection string; defaults to `redis://localhost:6379/0`.
 
-To enable Google sign-in, configure the same OAuth web client ID as `GOOGLE_CLIENT_ID` in `backend/.env` and `VITE_GOOGLE_CLIENT_ID` in `frontend/.env`. Set `VITE_API_BASE_URL` if the API is not at `http://localhost:8000`. Configure `FRONTEND_ORIGINS` in the backend for the frontend origin you use.
+Set `VITE_API_BASE_URL` if the API is not at `http://localhost:8000`. Configure `FRONTEND_ORIGINS` in the backend for the frontend origin you use.
 
 Never commit `.env` files or put credentials in the example files.
 
@@ -102,7 +102,7 @@ The frontend is served at `http://localhost:5173`. The API health check is at `h
 
 ## Authentication and sample data
 
-New email/password accounts and Google sign-ins receive the `user` role. Circular upload and management require an admin account. To create the initial admin, set both `BOOTSTRAP_ADMIN_EMAIL` and `BOOTSTRAP_ADMIN_PASSWORD` in `backend/.env` before starting the API. The bootstrap process does not change an existing account's role or password.
+New email/password accounts receive the `user` role. Circular upload and management require an admin account. To create the initial admin, set both `BOOTSTRAP_ADMIN_EMAIL` and `BOOTSTRAP_ADMIN_PASSWORD` in `backend/.env` before starting the API. The bootstrap process does not change an existing account's role or password.
 
 The bundled business profiles are demo data, not verified government records. Eligibility guidance depends on the submitted or sample business details and the circular clauses retrieved by the application; it is not an official eligibility determination.
 

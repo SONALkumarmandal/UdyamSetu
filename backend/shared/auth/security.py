@@ -15,10 +15,6 @@ PASSWORD_HASH_ALGORITHM = "pbkdf2_sha256"
 JWT_ISSUER = "msme-circular-matcher"
 
 
-class GoogleProviderUnavailable(Exception):
-    pass
-
-
 def _b64encode(value: bytes) -> str:
     return base64.urlsafe_b64encode(value).decode("ascii").rstrip("=")
 
@@ -113,34 +109,6 @@ def decode_access_token(token: str) -> tuple[int, str] | None:
         return user_id, session_id
     except (jwt.InvalidTokenError, KeyError, TypeError, ValueError):
         return None
-
-
-def verify_google_credential(credential: str) -> tuple[str, str]:
-    if not settings.google_client_id:
-        raise RuntimeError("Google sign-in is not configured.")
-
-    from google.auth.exceptions import TransportError
-    from google.auth.transport.requests import Request
-    from google.oauth2 import id_token
-
-    try:
-        claims = id_token.verify_oauth2_token(
-            credential,
-            Request(),
-            settings.google_client_id,
-        )
-    except ValueError as exc:
-        raise ValueError("Invalid Google credential.") from exc
-    except TransportError as exc:
-        raise GoogleProviderUnavailable from exc
-
-    subject = claims.get("sub")
-    email = claims.get("email")
-    if not isinstance(subject, str) or not subject:
-        raise ValueError("Google credential does not contain a subject.")
-    if not isinstance(email, str) or not email or claims.get("email_verified") is not True:
-        raise ValueError("Google account must have a verified email address.")
-    return subject, email.strip().lower()
 
 
 def new_session_id() -> str:

@@ -26,55 +26,11 @@ def find_user_by_email(email: str) -> dict[str, Any] | None:
     with get_db_cursor() as cur:
         cur.execute(
             f"""
-            SELECT {USER_COLUMNS}, password_hash, google_sub
+            SELECT {USER_COLUMNS}, password_hash
             FROM auth_users
             WHERE email = %s
             """,
             (email,),
-        )
-        row = cur.fetchone()
-        return dict(row) if row else None
-
-
-def find_user_by_google_subject(subject: str) -> dict[str, Any] | None:
-    with get_db_cursor() as cur:
-        cur.execute(
-            f"""
-            SELECT {USER_COLUMNS}
-            FROM auth_users
-            WHERE google_sub = %s
-            """,
-            (subject,),
-        )
-        row = cur.fetchone()
-        return dict(row) if row else None
-
-
-def link_google_subject(user_id: int, subject: str) -> dict[str, Any] | None:
-    with get_db_cursor() as cur:
-        cur.execute(
-            """
-            UPDATE auth_users
-            SET google_sub = %s
-            WHERE id = %s AND google_sub IS NULL
-            RETURNING id, email, role, is_active, created_at
-            """,
-            (subject, user_id),
-        )
-        row = cur.fetchone()
-        return dict(row) if row else None
-
-
-def create_google_user(email: str, subject: str) -> dict[str, Any] | None:
-    with get_db_cursor() as cur:
-        cur.execute(
-            """
-            INSERT INTO auth_users (email, google_sub, role)
-            VALUES (%s, %s, 'user')
-            ON CONFLICT DO NOTHING
-            RETURNING id, email, role, is_active, created_at
-            """,
-            (email, subject),
         )
         row = cur.fetchone()
         return dict(row) if row else None
