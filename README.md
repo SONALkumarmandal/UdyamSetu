@@ -1,4 +1,4 @@
-# UdyamSetu — MSME Circular Matcher
+# UdyamSetu — AI-Powered RAG-Based Scheme Eligibility Assistant
 
 UdyamSetu helps users explore whether government scheme circulars may be relevant
 to a small business. An administrator uploads circular PDFs. The application
